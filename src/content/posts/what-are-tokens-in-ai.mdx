@@ -1,0 +1,76 @@
+---
+title: "What Are Tokens in AI? A Simple Guide for Developers"
+titleHi: "AI में टोकन क्या है?"
+summary: "AI models do not read words. They read tokens, and that explains your bill, your limits and some very odd mistakes."
+date: 2026-12-26
+lines: ["ai"]
+tags: ["tokens", "llm"]
+popular: false
+stationObject: ""
+externalUrl: ""
+---
+
+When you send a message to an AI model, it does not see words or letters. Your text is first cut into small pieces called **tokens**. Each piece becomes a number, and the model works only with those numbers.
+
+Once you know this, a lot of confusing AI behaviour starts to make sense.
+
+## What a token looks like
+
+A token can be a whole word, part of a word, a space or a punctuation mark. Common words are often a single token. Rare words are split into several.
+
+For example, a model might split "unbelievable" like this:
+
+```text title="one possible split"
+un | believ | able
+```
+
+The exact split depends on the model, because each model family has its own tokenizer. The same sentence can be 20 tokens in one model and 24 in another.
+
+For ordinary English, a common rule of thumb is that one token is about four characters. Use it for a rough guess, never for a bill.
+
+## Why Hindi often uses more tokens
+
+Many tokenizers start from bytes and then join the byte groups they saw most often in training. Hindi letters take more bytes than English ones, and many models saw much less Hindi than English.
+
+You can check the first part yourself:
+
+```python title="bytes.py" {2}
+for word in ["train", "रेल"]:
+    print(word, len(word), len(word.encode("utf-8")))
+
+# train 5 5
+# रेल 3 9
+```
+
+"रेल" looks shorter, but it takes 9 bytes and "train" takes 5. Bytes are not tokens, so this does not give you the final count. It only shows why Hindi starts at a disadvantage. Newer tokenizers have narrowed the gap, so measure it on the model you use.
+
+## Three places where tokens matter
+
+**Cost.** Most AI APIs charge by the token. What you send and what you get back are counted separately, and output usually costs more.
+
+**Limits.** Every model has a context window, which is the most tokens it can handle at one time. Your instructions, the chat history, any files and the answer all have to fit inside it.
+
+**Speed.** A model writes its answer one token after another. A long answer takes longer, so asking for a short one is the easiest way to make your app feel faster.
+
+## Why AI can miscount letters
+
+Ask a model how many times a letter appears in a word, and it may get it wrong. This looks silly until you remember what the model received. It got a few numbered pieces, not a row of letters.
+
+The same thing can cause trouble with reversing text, counting characters and exact word limits. For these jobs, ask the model to write code and run that code. One line of Python counts letters correctly every time:
+
+```python title="count.py"
+print("strawberry".count("r"))  # 3
+```
+
+## How to use fewer tokens
+
+- **Send only what is needed.** Paste the function that fails, not the whole project.
+- **Ask for the length you want.** "Answer in five lines" saves money and time.
+- **Start a new chat for a new topic.** Old messages are often sent again with every question.
+- **Count before you send.** Most AI providers offer a token counter. Use the one made for your model.
+
+Don't cut so much that the model has to guess. A clear question with the right details costs less than three rounds of corrections.
+
+## Remember this
+
+A token is the unit an AI model reads, writes and charges by. When an AI feature is slow, expensive or forgets the start of a long chat, check the tokens first.
