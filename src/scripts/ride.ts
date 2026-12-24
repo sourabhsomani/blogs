@@ -90,9 +90,8 @@ export const start = async () => {
   };
   let hiss: AudioBuffer;
   const label = () => {
-    const playing = on && audio?.state === 'running';
-    button.setAttribute('aria-pressed', String(playing));
-    button.textContent = playing ? 'Sound on' : on ? 'Tap for sound' : 'Sound off';
+    button.setAttribute('aria-pressed', String(on));
+    button.textContent = on ? 'Sound on' : 'Sound off';
   };
   const wake = () => {
     if (!audio) {
