@@ -1,0 +1,104 @@
+---
+title: "LangChain for Beginners: Build Your First AI Agent in Python"
+titleHi: "LangChain से पहला AI एजेंट"
+summary: "Give an AI model one Python function and let it decide when to call it. A small agent, explained line by line."
+date: 2026-12-25
+lines: ["ai", "python"]
+tags: ["agents", "python"]
+popular: false
+stationObject: ""
+externalUrl: ""
+---
+
+An AI model on its own can only write text. It cannot open your database, check an order or search your blog. To do those things, it needs your code.
+
+**LangChain** is an open-source library that connects the two. You write normal Python functions, and the model decides when to use them. A program that works this way is called an **agent**.
+
+## What we will build
+
+A small agent that answers one kind of question: "Do you have any posts about Python?" The model does not know the answer, so it has to call our function to find out.
+
+You need Python, an API key from an AI provider and basic knowledge of functions. API calls cost money, so set a spending limit with your provider first.
+
+## Install it
+
+This example uses Anthropic, but LangChain works with many providers:
+
+```bash title="terminal"
+pip install -U "langchain[anthropic]"
+export ANTHROPIC_API_KEY="your-key"
+```
+
+In Windows PowerShell, write `$env:ANTHROPIC_API_KEY="your-key"` instead of the second line. Never put the key inside your code.
+
+## Write a tool
+
+A tool is a function the model is allowed to call:
+
+```python title="agent.py" {6-7}
+POSTS = {
+    "python": ["Tic-Tac-Toe Game in Python", "Working With Date and Time in Python"],
+    "web": ["HTML for Beginners"],
+}
+
+def find_posts(topic: str) -> str:
+    """Find blog posts about one topic, such as python or web."""
+    found = POSTS.get(topic.lower(), [])
+    return "\n".join(found) or "No posts found."
+```
+
+Look at the two highlighted lines. The model never sees the body of your function. It sees the name, the inputs and the description in quotes, and uses them to decide when to call it. If your agent picks the wrong tool, improve that description first.
+
+## Create the agent
+
+Add this to the same file:
+
+```python title="agent.py" {3-7}
+from langchain.agents import create_agent
+
+agent = create_agent(
+    model="anthropic:claude-sonnet-5-6",
+    tools=[find_posts],
+    system_prompt="Help readers find posts. Only mention posts the tool returns.",
+)
+
+result = agent.invoke(
+    {"messages": [{"role": "user", "content": "Any posts about Python?"}]}
+)
+print(result["messages"][-1].text)
+```
+
+The model is written as `provider:model-name`. To change provider, install its package, set its key and change that one line.
+
+## What happens when you run it
+
+1. Your question goes to the model, along with the description of the tool.
+2. The model replies with a request: call `find_posts` with the topic "python".
+3. LangChain runs your function and sends the result back.
+4. The model reads the result and writes the final answer.
+
+The model never runs your code itself. It only asks, and LangChain does the running. If it needs more information, it can ask again, so steps 2 and 3 may repeat.
+
+You can watch this happen by printing every message:
+
+```python title="agent.py"
+for message in result["messages"]:
+    message.pretty_print()
+```
+
+Do this whenever an answer looks wrong. You will see whether the model chose the wrong tool, sent the wrong input or misread the result.
+
+## Mistakes to avoid
+
+- **Following old tutorials.** LangChain has changed a lot. If a guide uses `initialize_agent` or `LLMChain`, it was written for an older version.
+- **Giving too much power.** Start with tools that only read. For anything that deletes, pays or sends, ask a person to approve it.
+- **Trusting the input.** The model chooses the values it sends to your function. Check them as you would check a web form.
+- **Expecting memory.** Each `invoke` call starts fresh. To continue a chat, send the earlier messages again or add a checkpointer.
+
+## Do you need LangChain?
+
+Not always. If you send one prompt and show one answer, your provider's own library is simpler and gives you less to learn.
+
+LangChain helps when the model must use several tools, or when you want to switch providers without rewriting your app. It is built on **LangGraph**, which you can use directly when you need more control over each step.
+
+Start with one tool that only reads data, and print the messages until you understand every step. Then add the second one.
