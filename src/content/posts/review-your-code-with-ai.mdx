@@ -1,0 +1,105 @@
+---
+title: "How to Review Your Code With AI Without Trusting It Blindly"
+titleHi: "AI से कोड रिव्यू"
+summary: "AI can find a bug in seconds, or invent one that does not exist. A simple five-step way to get the useful part."
+date: 2026-12-27
+lines: ["ai", "build"]
+tags: ["ai", "debugging"]
+popular: false
+stationObject: ""
+externalUrl: ""
+---
+
+"Review my code" is the most common way to ask AI for a review, and one of the weakest. You usually get a polite list: add comments, handle errors, use better names. The real bug may not be on it.
+
+The problem is often not the AI. It is what we leave out of the question.
+
+## A bug that looks fine
+
+This function returns one page of posts:
+
+```python title="paging.py" {2}
+def get_page(items, number, size=10):
+    start = number * size
+    return items[start:start + size]
+```
+
+Is it correct? You cannot tell, and neither can the AI. If the first page is number 0, it works. If the first page is number 1, every visitor misses the first ten posts.
+
+The code has no error in it. The missing piece is a rule that exists only in your head.
+
+## Step 1: Say what the code must do
+
+Give the rule along with the code:
+
+```text title="prompt"
+This function returns one page of blog posts.
+Page numbers come from the URL and start at 1.
+A page past the end must return an empty list.
+
+Find inputs where the result is wrong.
+For each one, give the input, the expected result
+and the actual result. Do not comment on style.
+```
+
+Now the AI has something to compare the code with. The bug is no longer a matter of opinion.
+
+## Step 2: Ask for one kind of problem
+
+A review that looks for everything goes deep on nothing. Ask separate questions instead:
+
+- Which inputs give a wrong result?
+- What can a harmful user do with this?
+- What becomes slow when there are a million rows?
+
+Start with the first one. Fast code that gives a wrong answer is still wrong.
+
+## Step 3: Ask for proof
+
+AI can describe a bug that does not exist, and it sounds just as sure as when it is right. So don't accept a description. Ask for a test that fails:
+
+```python title="test_paging.py"
+def test_first_page_starts_at_first_item():
+    items = list(range(25))
+    assert get_page(items, 1) == list(range(10))
+```
+
+Run it. If it fails, look at what the test expects. If that matches your rule, the bug is real. If the test passes, that claim is not proven, and you have saved yourself an unnecessary change.
+
+## Step 4: Make the fix small
+
+Once the test fails, the fix is one line:
+
+```python title="paging.py" {2}
+def get_page(items, number, size=10):
+    start = (number - 1) * size
+    return items[start:start + size]
+```
+
+Be careful when the AI offers to rewrite the whole file. A large rewrite can hide new bugs, and you have to review all of it again. Ask for the smallest change that makes the test pass.
+
+Then ask what is still not covered. Here, page 0 gives a negative start, so you must decide what should happen. That is your decision, not the AI's.
+
+## Step 5: Read it yourself
+
+Before you merge, explain the change in one or two sentences without looking at the AI's answer. If you can't, you are not ready to merge it.
+
+AI also does not know why your team chose a certain design, or what broke last year. A person who knows the project should still review important changes.
+
+## What not to paste
+
+Remove passwords, API keys and customer data before you share any code. If the code belongs to your company, check its rules on AI tools first.
+
+## A prompt you can reuse
+
+```text title="review-prompt"
+What this code must do: ...
+Rules it must follow: ...
+What I am unsure about: ...
+
+Find inputs that break these rules.
+Give a failing test for each one.
+If you find nothing, say so.
+```
+
+The last line matters. Without it, the AI may feel pushed to find something, and you will spend your evening fixing code that was never broken.
