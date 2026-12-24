@@ -4,7 +4,7 @@ import { codeFrame } from './src/lib/code-frame.mjs';
 
 // The address of the blog. Change it here, or set SITE_URL and BASE_PATH when building.
 // BASE_PATH is only needed without your own domain, for example "/next-stop".
-const site = process.env.SITE_URL || 'https://blog.sourabhsomani.com';
+const site = process.env.SITE_URL || 'https://blogs.sourabhsomani.com';
 const base = process.env.BASE_PATH || '/';
 
 export default defineConfig({
