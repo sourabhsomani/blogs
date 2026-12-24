@@ -1,0 +1,54 @@
+---
+import { SITE, url } from '../lib/site';
+const open = !!SITE.subscribeEndpoint;
+const feed = new URL(url('rss.xml'), Astro.site).href;
+---
+<section class="ticket-band" id="ticket">
+  <div class="wrap two">
+    <div>
+      <h2>Get a ticket</h2>
+      {open ? (
+        <p class="lead">Type your email and new posts will come to you.</p>
+        <form data-ticket action={SITE.subscribeEndpoint} method="post">
+          <label for="email">Email address</label>
+          <div class="field"><input id="email" name="email" type="email" required autocomplete="email" maxlength="80" /><button class="go">Subscribe</button></div>
+          <p class="note" role="status"></p>
+        </form>
+      ) : (
+        <p class="lead">Email tickets are not open yet. Until then, follow every new post with RSS. Paste this link into any feed reader.</p>
+        <div class="field feed"><input id="feed" readonly value={feed} aria-label="RSS link" /><button class="go" type="button" data-rss>Copy RSS link</button></div>
+        <p class="note" role="status"><a href={url('rss.xml')}>Open the feed</a></p>
+      )}
+    </div>
+    <div class="paper" data-paper aria-hidden="true">
+      <div class="stub"><span>42</span></div>
+      <div class="main">
+        <p class="hi" lang="hi">{SITE.nameHi}</p>
+        <p class="big">Next Stop</p>
+        <dl><div><dt>Passenger</dt><dd data-name>{open ? 'Your email' : 'Any feed reader'}</dd></div><div><dt>From</dt><dd>Today</dd></div><div><dt>To</dt><dd>Every new post</dd></div></dl>
+        <i class="hole"></i>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .ticket-band { background: var(--yellow); padding: clamp(56px, 8vw, 110px) 0; border-block: 5px solid var(--ink); overflow: hidden; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
+  label { display: block; font-weight: 600; margin-top: 24px; }
+  .field { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .feed { margin-top: 24px; }
+  input { flex: 1 1 240px; min-width: 0; height: 52px; background: var(--paper); border: 3px solid var(--ink); border-radius: 5px; padding: 0 14px; font-size: 17px; }
+  .note { margin-top: 14px; min-height: 1.6em; font-weight: 600; } .note a { color: var(--ink); }
+  .paper { display: flex; rotate: -3deg; color: var(--ink); filter: drop-shadow(0 5px 0 #15181c40); transition: translate .7s cubic-bezier(.5, -.3, .8, .6), rotate .7s; }
+  .stub, .main { background: var(--paper); }
+  .stub { width: 74px; border-right: 4px dotted var(--yellow); display: grid; place-items: center; transition: translate .5s, rotate .5s; border-radius: 6px 0 0 6px; }
+  .stub span { font: 700 50px/1 var(--head); rotate: -90deg; color: #c23318; }
+  .main { flex: 1; min-width: 0; padding: 24px 28px; position: relative; border-radius: 0 6px 6px 0; }
+  .hi { font: 600 26px/1.2 var(--head); } .big { font: 700 58px/1 var(--head); }
+  dl { margin: 16px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; border-top: 3px solid var(--ink); padding-top: 14px; }
+  dl div:first-child { grid-column: 1 / -1; } dt { font-size: 15px; line-height: 1.2; } dd { margin: 0; font: 600 25px/1.15 var(--head); overflow-wrap: anywhere; }
+  .hole { position: absolute; right: 26px; top: 28px; width: 34px; height: 34px; border-radius: 50%; background: var(--yellow); scale: 0; transition: scale .18s; }
+  .paper.done .hole { scale: 1; }
+  .paper.done .stub { translate: -26px 16px; rotate: -9deg; transition-delay: .25s; }
+  @media (max-width: 800px) { .two { grid-template-columns: minmax(0, 1fr); } .stub { width: 54px; } .stub span { font-size: 38px; } .main { padding: 20px; } .big { font-size: 46px; } }
+</style>

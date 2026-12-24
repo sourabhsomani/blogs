@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, url } from '../lib/site';
+---
+<Base title="About | Next Stop" description="Who writes Next Stop, and why the blog looks like a railway.">
+  <main id="main" class="wrap page">
+    <h1>About</h1>
+    <p class="lead">I am Sourabh Somani, a software architect, author and speaker. I build web and mobile apps, work with AI, and write down what I learn.</p>
+    <p class="lead">My older articles are on <a href={SITE.links.csharpcorner}>C# Corner</a>, where I have written 126 of them. New posts live here.</p>
+    <h2>Why a railway?</h2>
+    <p class="lead">A blog is easy to scroll past. A journey has stops, and you can get off at any of them. Every post is a station, every topic is a line, and the engine is number 42.</p>
+    <p class="act"><a class="go" href={SITE.links.main}>Visit sourabhsomani.com</a> <a class="go quiet" href={url('stations/')}>See all posts</a></p>
+  </main>
+  <Footer />
+</Base>
+<style>h2 { margin-top: 56px; } .act { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 40px; }</style>

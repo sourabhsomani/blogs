@@ -1,0 +1,26 @@
+---
+title: "Table Variable in SQL Server"
+titleHi: "SQL में टेबल वेरिएबल"
+summary: "A small table that lives only as long as your batch does."
+date: 2014-04-02
+lines: ["build"]
+tags: ["sql", "database"]
+popular: false
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/table-variable-in-sql-server"
+reads: 141400
+---
+
+Sometimes a query needs a place to keep a few rows for a moment. A table variable is a table you declare like any other variable.
+
+## Declare, fill, read
+
+```sql title="table-variable.sql" {1}
+DECLARE @Trains TABLE (Number INT PRIMARY KEY, Name NVARCHAR(50));
+
+INSERT INTO @Trains VALUES (42, N'Next Stop Express');
+
+SELECT Number, Name FROM @Trains;
+```
+
+It disappears when the batch ends, so there is nothing to clean up. For many rows, a temporary table is usually the better choice, because SQL Server knows more about its contents.

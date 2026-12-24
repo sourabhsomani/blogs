@@ -1,0 +1,66 @@
+---
+import { LINES, LINE_IDS } from '../lib/lines';
+import { onLine, shorten, type Post } from '../lib/posts';
+import { url } from '../lib/site';
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+const shown = posts.slice(0, 14);
+const X0 = 170, STEP = 74, TOP = 178, ROW = 62;
+const W = Math.max(X0 + (shown.length - 1) * STEP + 180, 900), H = TOP + ROW * 4 + 46;
+const row = (l: string) => TOP + LINE_IDS.indexOf(l as never) * ROW;
+const mid = TOP + ROW * 2;
+// All lines leave one depot and fan out at 45 degrees.
+const path = (l: string) => { const y = row(l), d = Math.abs(y - mid); return `M34 ${mid}H${Math.max(36, 142 - d - 10)}L${Math.max(36, 142 - d - 10) + d} ${y}H${W - 40}`; };
+---
+<section class="map" id="lines">
+  <div class="wrap">
+    <h2>Pick a line</h2>
+    <p class="lead">Each line is a topic. A post on two lines is an interchange. Choose a line to see only its posts in the list below.</p>
+    <div class="pick" role="group" aria-label="Show posts on one line">
+      <button type="button" data-line="" aria-pressed="true">All lines</button>
+      {LINE_IDS.map((l) => <button type="button" data-line={l} aria-pressed="false" style={`--line:${LINES[l].color}`}><b aria-hidden="true">{LINES[l].letter}</b>{LINES[l].name} <small>{onLine(posts, l).length}<span class="sr"> posts</span></small></button>)}
+    </div>
+  </div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Line map, scrolls sideways">
+    <svg viewBox={`0 0 ${W} ${H}`} style={`min-width:${Math.round(W * 0.82)}px`} data-map>
+      {LINE_IDS.map((l) => (
+        <g class="track" data-on={l}>
+          <path d={path(l)} fill="none" stroke={LINES[l].color} stroke-width="11" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray={onLine(posts, l).length ? undefined : '2 20'} />
+          <g transform={`translate(${W - 34} ${row(l)})`}><circle r="19" fill={LINES[l].color} /><text y="9" text-anchor="middle" class="ltr">{LINES[l].letter}</text></g>
+        </g>
+      ))}
+      <rect x="18" y={mid - 26} width="30" height="52" rx="6" fill="#FFC815" stroke="#15181C" stroke-width="5" />
+      {shown.map((p, i) => {
+        const x = X0 + i * STEP, ys = p.lines.map(row), a = Math.min(...ys), b = Math.max(...ys);
+        return (
+          <a class="stop" data-post data-on={p.lines.join(' ')} href={url(p.path)} aria-label={p.title}>
+            <path d={`M${x} ${TOP - 28}V${a}`} class="lead-line" />
+            <text transform={`translate(${x - 2} ${TOP - 36}) rotate(-38)`} class="name">{shorten(p.title, 25)}</text>
+            {b > a && <path d={`M${x} ${a}V${b}`} stroke="#15181C" stroke-width="16" stroke-linecap="round" />}
+            {b > a && <path d={`M${x} ${a}V${b}`} stroke="#FFFAEC" stroke-width="6" stroke-linecap="round" />}
+            {ys.map((y) => <circle cx={x} cy={y} r="11" fill="#FFFAEC" stroke="#15181C" stroke-width="5" />)}
+          </a>
+        );
+      })}
+    </svg>
+  </div>
+  <div class="wrap"><p class="told" role="status" data-told>{`The map shows the ${shown.length} newest posts, newest on the left.`}</p></div>
+</section>
+<style>
+  .map { background: var(--paper); padding: clamp(56px, 8vw, 110px) 0 clamp(40px, 5vw, 64px); }
+  .pick { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .pick button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; background: transparent; border: 3px solid var(--ink); border-radius: 26px; font-weight: 600; cursor: pointer; }
+  .pick b { display: grid; place-items: center; width: 26px; height: 26px; margin-left: -6px; border-radius: 50%; background: var(--line); color: #fff; font: 700 18px/1 var(--head); padding-top: 2px; }
+  .pick small { font-size: 15px; }
+  .pick button:hover { background: #ffeeb4; }
+  .pick [aria-pressed='true'] { background: var(--yellow); }
+  .scroll { overflow-x: auto; margin: 12px auto 0; padding-inline: var(--gutter); max-width: 1320px; }
+  svg { display: block; width: 100%; }
+  .name { font: 600 17px var(--body); fill: var(--ink); }
+  .ltr { font: 700 26px var(--head); fill: #fff; }
+  .lead-line { stroke: #b9ac84; stroke-width: 1.5; stroke-dasharray: 2 5; }
+  .track, .stop { transition: opacity .25s; }
+  .stop:hover .name, .stop:focus-visible .name { text-decoration: underline; }
+  .off { opacity: .16; }
+  .told { margin-top: 18px; }
+</style>

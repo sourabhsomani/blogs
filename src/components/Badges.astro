@@ -1,0 +1,8 @@
+---
+import { LINES, type LineId } from '../lib/lines';
+import { url } from '../lib/site';
+interface Props { lines: LineId[]; link?: boolean }
+const { lines, link } = Astro.props;
+const Tag = link ? 'a' : 'span';
+---
+<span class="badges">{lines.map((l) => <Tag class="badge" href={link ? url(`lines/${l}/`) : undefined} style={`--line:${LINES[l].color}`}><b aria-hidden="true">{LINES[l].letter}</b>{LINES[l].name}</Tag>)}</span>

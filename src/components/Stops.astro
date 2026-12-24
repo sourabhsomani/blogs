@@ -1,0 +1,24 @@
+---
+import Badges from './Badges.astro';
+import { isoDate, monthName, url } from '../lib/site';
+import type { Post } from '../lib/posts';
+interface Props { posts: Post[]; id?: string; heading?: 'h2' | 'h3' }
+const { posts, id, heading: Month = 'h2' } = Astro.props;
+const months = Map.groupBy(posts, (p) => monthName(p.date));
+const day = (d: Date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
+---
+<div id={id}>
+  {[...months].map(([month, list]) => (
+    <Month class="month">{month}</Month>
+    <ul class="stops">
+      {list.map((p) => (
+        <li><a class="row" data-post href={url(p.path)}>
+          <time datetime={isoDate(p.date)}>{day(p.date)}</time>
+          <span class="t">{p.title}{p.externalUrl && <small>On C# Corner</small>}</span>
+          <Badges lines={p.lines} />
+          <span class="m">{p.minutes} min</span>
+        </a></li>
+      ))}
+    </ul>
+  ))}
+</div>

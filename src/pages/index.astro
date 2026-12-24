@@ -1,0 +1,116 @@
+---
+import '../styles/home.css';
+import Base from '../layouts/Base.astro';
+import Badges from '../components/Badges.astro';
+import Departures from '../components/Departures.astro';
+import Footer from '../components/Footer.astro';
+import LineMap from '../components/LineMap.astro';
+import Stops from '../components/Stops.astro';
+import Ticket from '../components/Ticket.astro';
+import TicTacToe from '../components/TicTacToe.astro';
+import { getPosts, type Post } from '../lib/posts';
+import { LINES } from '../lib/lines';
+import { SITE, readsText, url } from '../lib/site';
+
+const posts = await getPosts();
+const ride = posts.slice(0, 5);
+const popular = posts.filter((p) => p.popular).sort((a, b) => (b.reads ?? 0) - (a.reads ?? 0)).slice(0, 3);
+const FIRST = 20;
+const foot = (p: Post) => (p.reads ? readsText(p.reads) : `${p.minutes} min read`);
+const world = ride.map((p) => ({ title: p.title, titleHi: p.titleHi, object: p.object, seed: p.seed, foot: foot(p), line: LINES[p.lines[0]].name, letter: LINES[p.lines[0]].letter, color: LINES[p.lines[0]].color }));
+// Morning at the first station, night at the last.
+const light = (i: number) => ['morning', 'noon', 'gold', 'dusk', 'night'][ride.length > 1 ? Math.round((i / (ride.length - 1)) * 4) : 0];
+const jsonLd = { '@context': 'https://schema.org', '@type': 'Blog', name: SITE.name, description: SITE.description, url: new URL(url(), Astro.site).href, author: { '@type': 'Person', name: SITE.author, url: SITE.links.main } };
+---
+<Base title="Next Stop, a blog by Sourabh Somani" description={SITE.description} {jsonLd}>
+  <Fragment slot="head">
+    <script is:inline>
+      // Decide before the first paint: ride in 3D, or still pictures.
+      (() => {
+        let off = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        try { off ||= localStorage.getItem('ride') === 'off'; } catch {}
+        const gl = !off && document.createElement('canvas').getContext('webgl2');
+        if (gl) { gl.getExtension('WEBGL_lose_context')?.loseContext(); document.documentElement.classList.add('ride'); }
+      })();
+    </script>
+  </Fragment>
+  <a slot="skip" class="skip" href="#all-stations">Skip the ride, go to all posts</a>
+  <div class="scene" aria-hidden="true"><canvas></canvas></div>
+  <main id="main">
+    <div id="journey">
+      <section class="hero" data-stop data-light="morning">
+        <div class="wrap">
+          <div class="say">
+            <h1>Every post is a station.</h1>
+            <p>Hop on. Scroll to ride through code, AI and things worth building.</p>
+          </div>
+          {ride[0] && <>
+            <img class="still" src={url(`stills/${ride[0].object}.webp`)} width="640" height="640" alt="" fetchpriority="high" />
+            <div class="card" data-board>
+              <h2>{ride[0].title}</h2>
+              <p class="meta"><Badges lines={ride[0].lines} /><span>{ride[0].minutes} min read</span></p>
+              <a class="go" data-post href={url(ride[0].path)}>Read this post</a>
+            </div>
+            <div class="board-row"><Departures posts={posts.slice(0, 3)} /></div>
+          </>}
+        </div>
+      </section>
+      {ride.slice(1).map((p, i) => (
+        <section class="station" data-stop data-light={light(i + 1)} aria-labelledby={`stop-${p.slug}`}>
+          <div class="hold"><div class="wrap">
+            <img class="still" src={url(`stills/${p.object}.webp`)} width="640" height="640" alt="" loading="lazy" />
+            <div class="card" data-board>
+              {p.titleHi && <span class="hi" lang="hi">{p.titleHi}</span>}
+              <h2 id={`stop-${p.slug}`}>{p.title}</h2>
+              <p>{p.summary}</p>
+              <p class="meta"><Badges lines={p.lines} /><span>{p.minutes} min read</span>{p.externalUrl && <span>On C# Corner</span>}</p>
+              <a class="go" data-post href={url(p.path)} aria-label={`Read this post: ${p.title}`}>Read this post</a>
+            </div>
+          </div></div>
+        </section>
+      ))}
+    </div>
+    <div class="controls">
+      <a href="#all-stations">Skip the ride</a>
+      <button type="button" data-sound aria-pressed="false">Sound off</button>
+      <button type="button" data-ride>Still pictures</button>
+    </div>
+    <LineMap {posts} />
+    <section class="most">
+      <div class="wrap">
+        <h2>Most read</h2>
+        <div class="trio">
+          {popular.map((p, i) => (
+            <article class={i ? '' : 'first'}>
+              <div>
+                <h3><a data-post href={url(p.path)}>{p.title}</a></h3>
+                <p>{p.summary}</p>
+                <p class="count">{p.reads && readsText(p.reads)}{p.externalUrl && ' on C# Corner'}</p>
+              </div>
+              {p.slug === 'tic-tac-toe-in-csharp' ? <TicTacToe /> : <img src={url(`stills/${p.object}.webp`)} width="640" height="640" alt="" loading="lazy" />}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section class="all" id="all-stations">
+      <div class="wrap">
+        <h2>All stations</h2>
+        <p class="lead">All posts, newest first.</p>
+        <form class="find" role="search" data-find>
+          <label for="q">Search posts</label>
+          <input id="q" type="search" autocomplete="off" placeholder="Try python or game" />
+        </form>
+        <p class="found" role="status" data-found>{posts.length} posts</p>
+        <Stops posts={posts.slice(0, FIRST)} id="stops" heading="h3" />
+        <button type="button" class="go quiet" data-more hidden={posts.length <= FIRST}>Show more posts</button>
+        <noscript><p><a href={url('stations/')}>See every post</a></p></noscript>
+      </div>
+    </section>
+    <Ticket />
+  </main>
+  <Footer terminus />
+  <script is:inline type="application/json" id="world-data" set:html={JSON.stringify(world).replace(/</g, '\\u003c')} />
+  <script is:inline type="application/json" id="line-data" set:html={JSON.stringify(LINES)} />
+  <script>import '../scripts/home';</script>
+</Base>

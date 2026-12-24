@@ -1,0 +1,34 @@
+---
+title: "Tips To Speed Up Your Website Load Time"
+titleHi: "वेबसाइट को तेज़ बनाएं"
+summary: "Send less, send it once, and do not make the text wait."
+date: 2015-02-12
+lines: ["web"]
+tags: ["performance", "tips"]
+popular: false
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/tips-to-speed-up-your-website-load-time"
+reads: 44500
+---
+
+A slow page usually has one of three problems: it sends too much, it sends it again on every visit, or it makes the reader wait for something they do not need yet.
+
+## Send less
+
+Minify CSS and JavaScript, remove files the page no longer uses, and pick an image format that suits the picture.
+
+## Send it once
+
+Cache headers let the browser keep files between visits.
+
+## Do not block the text
+
+```html title="page.html" {2,5}
+<!-- The browser keeps reading the page while this downloads -->
+<script src="app.js" defer></script>
+
+<!-- Sizes reserve the space, so the text does not jump -->
+<img src="train.jpg" width="1200" height="800" alt="A train on a bridge" />
+```
+
+`defer` runs the script after the page is read. `width` and `height` stop the layout from moving when the picture arrives.

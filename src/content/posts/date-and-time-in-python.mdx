@@ -1,0 +1,33 @@
+---
+title: "Working With Date And Time In Python"
+titleHi: "पाइथन में तारीख और समय"
+summary: "Get today's date, print it the way people read it, and count the days to something."
+date: 2015-10-04
+lines: ["python"]
+tags: ["date", "time"]
+popular: false
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/working-with-date-and-time-python"
+reads: 96300
+---
+
+Python keeps dates in the `datetime` module. Three things cover most everyday work: make a date, print it, and subtract one from another.
+
+## Print it for people
+
+`strftime` turns a date into text. Each code stands for one part, such as `%d` for the day and `%B` for the full month name.
+
+```python title="dates.py" {4,8}
+from datetime import date
+
+republic_day = date(2027, 1, 26)
+print(republic_day.strftime("%d %B %Y"))  # 26 January 2027
+
+# Subtracting two dates gives a timedelta
+start = date(2027, 1, 1)
+print((republic_day - start).days)        # 25
+```
+
+## Hindi output
+
+Dates mix well with Hindi text, because Python strings are Unicode. आप `f"आज {day} तारीख है"` लिख सकते हैं, and it will print correctly in a terminal that has a Hindi font.

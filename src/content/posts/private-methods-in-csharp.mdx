@@ -1,0 +1,34 @@
+---
+title: "How to Access Private Method Outside the Class in C#"
+titleHi: "प्राइवेट मेथड तक पहुंच"
+summary: "Private is a promise, and reflection is how you look behind it."
+date: 2014-05-01
+lines: ["csharp"]
+tags: ["reflection", "private"]
+popular: false
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/how-to-access-private-method-outside-the-class-in-C-Sharp"
+reads: 214000
+---
+
+`private` tells other programmers that a method is not for them. It is not a security lock. Reflection can still find the method and call it.
+
+## Find it, then call it
+
+```csharp title="Program.cs" {5}
+using System;
+using System.Reflection;
+
+var type = typeof(Safe);
+var method = type.GetMethod("Open", BindingFlags.NonPublic | BindingFlags.Instance);
+method.Invoke(new Safe(), null);
+
+class Safe
+{
+    private void Open() => Console.WriteLine("Opened");
+}
+```
+
+## Should you?
+
+Rarely. The name can change at any time and the compiler will not warn you. If you need it often, ask for a public method.

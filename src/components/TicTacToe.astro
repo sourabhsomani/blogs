@@ -1,0 +1,23 @@
+---
+---
+<div class="ttt" data-ttt>
+  <p class="say" role="status">Your turn. You are X.</p>
+  <div class="grid" role="group" aria-label="Tic-tac-toe board">
+    {Array.from({ length: 9 }, (_, i) => <button type="button" data-i={i} aria-label={`Square ${i + 1}, empty`}></button>)}
+  </div>
+  <button type="button" class="again">New game</button>
+</div>
+<style>
+  .ttt { width: min(280px, 100%); display: grid; gap: 12px; font-size: 17px; margin-block: 0; }
+  .say { font-weight: 600; margin: 0; line-height: 1.3; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: var(--ink); border: 5px solid var(--ink); border-radius: 6px; }
+  .grid button { aspect-ratio: 1; border: 0; background: var(--cream); font: 700 58px/1 var(--head); padding: 8px 0 0; cursor: pointer; color: var(--blue); }
+  .grid button:hover:not([data-m]) { background: #ffe79b; }
+  .grid button[data-m='O'] { color: #c23318; }
+  .grid button[data-w] { background: var(--yellow); }
+  .again { justify-self: start; background: var(--cream); border: 2px solid var(--ink); border-radius: 4px; padding: 8px 14px; cursor: pointer; font-weight: 600; line-height: 1.2; color: var(--ink); }
+</style>
+<script>
+  import { start } from '../scripts/tic-tac-toe';
+  document.querySelectorAll<HTMLElement>('[data-ttt]').forEach(start);
+</script>

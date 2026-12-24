@@ -1,0 +1,31 @@
+---
+title: "Multilevel Toggle Responsive Navigation Menu"
+titleHi: "रिस्पॉन्सिव मेन्यू"
+summary: "A menu with menus inside it that still works on a phone."
+date: 2015-02-09
+lines: ["web", "build"]
+tags: ["responsive", "css"]
+popular: false
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/multilevel-toggle-responsive-navigation-menu"
+reads: 34900
+---
+
+A menu with several levels is easy on a wide screen and awkward on a phone, where there is no mouse to hover with. The fix is to open each level with a tap.
+
+## Let HTML do the opening
+
+Today the browser can handle the open and close state for you.
+
+```html title="menu.html" {3}
+<nav>
+  <a href="/">Home</a>
+  <details>
+    <summary>Articles</summary>
+    <a href="/csharp">C#</a>
+    <a href="/python">Python</a>
+  </details>
+</nav>
+```
+
+`details` works with the keyboard and needs no JavaScript. Put one inside another for a second level.

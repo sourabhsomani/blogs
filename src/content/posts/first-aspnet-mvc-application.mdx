@@ -1,0 +1,35 @@
+---
+title: "Create Your First ASP.Net MVC Application"
+titleHi: "पहला ASP.NET MVC ऐप"
+summary: "Three letters, three jobs: how a request becomes a page."
+date: 2014-11-20
+lines: ["web", "csharp"]
+tags: ["mvc", "asp-net"]
+popular: false
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/create-your-first-asp-net-mvc-application"
+reads: 127700
+---
+
+MVC splits a web application into three parts, so each one has a single job.
+
+- The **model** is the data.
+- The **view** turns data into HTML.
+- The **controller** receives the request and picks the other two.
+
+## The smallest controller
+
+```csharp title="HomeController.cs" {5}
+using System.Web.Mvc;
+
+public class HomeController : Controller
+{
+    public ActionResult Index()
+    {
+        ViewBag.Message = "Hello from MVC";
+        return View();
+    }
+}
+```
+
+A request for `/Home/Index` runs the `Index` method, and `View()` looks for a file with the same name.

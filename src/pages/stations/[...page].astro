@@ -1,0 +1,24 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Footer from '../../components/Footer.astro';
+import Stops from '../../components/Stops.astro';
+import { getPosts } from '../../lib/posts';
+import { url } from '../../lib/site';
+export const getStaticPaths = (async ({ paginate }) => paginate(await getPosts(), { pageSize: 50 })) satisfies GetStaticPaths;
+const { page } = Astro.props;
+const to = (n: number) => url(n === 1 ? 'stations/' : `stations/${n}/`);
+---
+<Base title={page.currentPage > 1 ? `All posts, page ${page.currentPage} | Next Stop` : 'All posts | Next Stop'} description="Every post on Next Stop, newest first, with its date, line and reading time.">
+  <main id="main" class="wrap page">
+    <h1>All stations</h1>
+    <p class="lead">All posts, newest first. {page.total} so far. <a href={url('#all-stations')}>Search them on the home page</a>.</p>
+    <Stops posts={page.data} />
+    {page.lastPage > 1 && <nav class="pages" aria-label="Pages">
+      {page.currentPage > 1 && <a class="go quiet" href={to(page.currentPage - 1)}>Newer posts</a>}
+      {page.currentPage < page.lastPage && <a class="go quiet" href={to(page.currentPage + 1)}>Older posts</a>}
+    </nav>}
+  </main>
+  <Footer />
+</Base>
+<style>.pages { display: flex; gap: 16px; margin-top: 40px; }</style>

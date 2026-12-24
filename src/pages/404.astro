@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+---
+<Base title="Page not found | Next Stop" description="This page does not exist." noindex>
+  <main id="main">
+    <div class="wrap">
+      <h1>This station does not exist.</h1>
+      <p class="lead">The page was moved, or the address has a typing mistake.</p>
+      <p class="act"><a class="go" href={url()}>Go to the home page</a> <a class="go quiet" href={url('stations/')}>See all posts</a></p>
+    </div>
+    <svg class="halt" viewBox="0 0 1200 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <rect y="262" width="1200" height="38" fill="#7d8f45"/><rect y="250" width="1200" height="7" fill="#15181C"/>
+      {Array.from({ length: 40 }, (_, i) => <rect x={i * 31} y="257" width="16" height="9" fill="#5b4632" />)}
+      <g class="train">
+        {[0, 1].map((i) => <g transform={`translate(${-60 + i * 280} 0)`}><rect y="112" width="262" height="112" rx="12" fill="#1B4BA0"/><rect y="138" width="262" height="44" fill="#FFF4D6"/>{[0, 1, 2, 3].map((k) => <rect x={22 + k * 58} y="144" width="42" height="32" rx="5" fill="#15181C"/>)}<g fill="#15181C"><circle cx="50" cy="232" r="19"/><circle cx="212" cy="232" r="19"/></g></g>)}
+        <g transform="translate(502 0)"><rect y="78" width="104" height="146" rx="10" fill="#E5482D"/><rect x="-8" y="68" width="122" height="16" rx="8" fill="#15181C"/><rect x="22" y="98" width="60" height="42" rx="6" fill="#FFF4D6"/><rect x="100" y="122" width="150" height="84" rx="38" fill="#E5482D"/><rect x="196" y="82" width="26" height="48" fill="#15181C"/><rect x="100" y="198" width="166" height="26" fill="#15181C"/><text x="52" y="194" font-family="Khand" font-weight="700" font-size="48" fill="#FFC815" text-anchor="middle">42</text><g fill="#15181C" stroke="#FFC815" stroke-width="5"><circle cx="36" cy="230" r="20"/><circle cx="110" cy="230" r="20"/><circle cx="170" cy="230" r="20"/><circle cx="228" cy="230" r="20"/></g></g>
+      </g>
+      <g transform="translate(900 0)"><rect x="-5" y="60" width="10" height="192" fill="#15181C"/><rect x="-26" y="10" width="52" height="98" rx="12" fill="#15181C"/><circle cy="36" r="15" fill="#E5482D"/><circle cy="80" r="15" fill="#3a4148"/></g>
+    </svg>
+  </main>
+</Base>
+<style>
+  main { min-height: calc(100svh - var(--bar)); display: grid; grid-template-rows: 1fr auto; background: #bfe0ea; }
+  .wrap { padding: clamp(40px, 8vw, 96px) 0 32px; }
+  h1 { font-size: clamp(44px, 7.5vw, 96px); }
+  .act { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 28px; }
+  .halt { width: 100%; height: clamp(180px, 26vw, 420px); display: block; }
+  .train { animation: arrive 2.2s cubic-bezier(.1, .7, .2, 1); }
+  @keyframes arrive { from { transform: translateX(-900px); } }
+</style>

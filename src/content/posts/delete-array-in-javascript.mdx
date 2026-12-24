@@ -1,0 +1,39 @@
+---
+title: "Choose The Best Way To Delete An Array In JavaScript"
+titleHi: "जावास्क्रिप्ट में ऐरे खाली करना"
+summary: "Emptying an array looks trivial until a second variable points at the same one."
+date: 2018-06-11
+lines: ["web"]
+tags: ["array", "javascript"]
+popular: false
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/choose-the-best-way-to-delete-an-array-in-javascript"
+reads: 21400
+---
+
+There is more than one way to empty an array in JavaScript, and they do not all do the same thing. The difference shows up when two variables point at the same array.
+
+## Two names, one array
+
+An array variable does not hold the items. It holds a reference to them. So `b = a` gives you a second name, not a second array.
+
+```js title="empty-array.js" {5,9}
+let a = [1, 2, 3];
+let b = a;
+
+// A new array for a. b still has the old one.
+a = [];
+console.log(b.length); // 3
+
+// Empty the array itself. Everyone sees it.
+b.length = 0;
+console.log(b.length); // 0
+```
+
+## Which one to use
+
+- Use `a = []` when nobody else is using the old array.
+- Use `a.length = 0` when other code holds the same array and must see it empty.
+- `a.splice(0)` also empties the array in place, and hands you the removed items.
+
+If you declared the array with `const`, only the last two will work.

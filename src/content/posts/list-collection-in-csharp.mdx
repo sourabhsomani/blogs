@@ -1,0 +1,34 @@
+---
+title: "List Collection Class in C#"
+titleHi: "C# की List क्लास"
+summary: "A list that grows by itself, and the methods you will use every day."
+date: 2014-11-16
+lines: ["csharp"]
+tags: ["collections", "list"]
+popular: true
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/list-collection-class-in-C-Sharp"
+reads: 427100
+---
+
+An array has a fixed size. `List<T>` grows as you add to it, and the `T` means every item has the same type, so mistakes are caught before the program runs.
+
+## Everyday methods
+
+```csharp title="Program.cs" {4,6}
+using System;
+using System.Collections.Generic;
+
+var cities = new List<string> { "Udaipur", "Jaipur" };
+
+cities.Add("Chittorgarh");
+cities.Insert(0, "Delhi");
+cities.Remove("Jaipur");
+
+Console.WriteLine(cities.Count);               // 3
+Console.WriteLine(cities.Contains("Udaipur")); // True
+```
+
+## One thing to remember
+
+`Add` puts an item at the end and is quick. `Insert(0, …)` has to move every other item along by one, so avoid it inside a big loop.

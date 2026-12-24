@@ -1,0 +1,107 @@
+---
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '../styles/post.css';
+import Base from './Base.astro';
+import Badges from '../components/Badges.astro';
+import Footer from '../components/Footer.astro';
+import { LINES } from '../lib/lines';
+import { SITE, isoDate, longDate, readsText, url } from '../lib/site';
+import type { Post } from '../lib/posts';
+import type { MarkdownHeading } from 'astro';
+
+interface Props { post: Post; next?: { line: keyof typeof LINES; post: Post }; headings: MarkdownHeading[] }
+const { post, next, headings } = Astro.props;
+const stops = headings.filter((h) => h.depth === 2);
+const image = `og/${post.slug}.png`;
+const page = new URL(url(post.path), Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.summary,
+  datePublished: isoDate(post.date), image: new URL(url(image), Astro.site).href, url: page,
+  mainEntityOfPage: post.externalUrl || page, keywords: post.tags.join(', '),
+  author: { '@type': 'Person', name: SITE.author, url: SITE.links.main },
+  ...(post.externalUrl && { isBasedOn: post.externalUrl }),
+};
+---
+<Base title={`${post.title} | Next Stop`} description={post.summary} canonical={post.externalUrl || undefined} image={image} type="article" jsonLd={jsonLd}>
+  <nav class="ride-bar" aria-label="Headings in this post">
+    <div class="rail"></div>
+    {stops.map((h) => <a href={`#${h.slug}`} data-stop={h.slug}><span>{h.text}</span></a>)}
+    <svg class="mini" viewBox="0 0 64 22" width="64" height="22" aria-hidden="true">
+      <rect x="1" y="4" width="24" height="12" rx="2" fill="#1B4BA0"/><rect x="1" y="8" width="24" height="3" fill="#FFF4D6"/>
+      <path d="M28 4h12v-3h9v3h3v3h6l4 9H28z" fill="#E5482D"/><rect x="31" y="6" width="6" height="4" fill="#FFF4D6"/>
+      <g fill="#15181C"><circle cx="7" cy="17" r="3.4"/><circle cx="19" cy="17" r="3.4"/><circle cx="34" cy="17" r="3.4"/><circle cx="44" cy="17" r="3.4"/><circle cx="54" cy="17" r="3.4"/></g>
+    </svg>
+  </nav>
+  <main id="main">
+    <article>
+      <header class="board station">
+        {post.titleHi && <span class="hi" lang="hi">{post.titleHi}</span>}
+        <h1>{post.title}</h1>
+        <div class="foot">
+          <Badges lines={post.lines} link />
+          <time datetime={isoDate(post.date)}>{longDate(post.date)}</time>
+          <span>{post.minutes} min read</span>
+          {post.reads && <span>{readsText(post.reads)}{post.externalUrl && ' on C# Corner'}</span>}
+        </div>
+      </header>
+      {post.externalUrl && (
+        <p class="origin"><strong>On C# Corner.</strong> This page is the short version. <a href={post.externalUrl}>Read the full article on C# Corner</a>.</p>
+      )}
+      <div class="prose"><slot /></div>
+    </article>
+    <aside class="next">
+      <div class="measure">
+        {next ? (
+          <h2>Next stop</h2>
+          <a data-post data-board class="board" href={url(next.post.path)}>
+            {next.post.titleHi && <span class="hi" lang="hi">{next.post.titleHi}</span>}
+            <strong>{next.post.title}</strong>
+            <span class="foot"><Badges lines={[next.line]} /><span>{next.post.minutes} min read</span></span>
+          </a>
+        ) : (
+          <h2>That was the only stop on this line</h2>
+          <p><a class="go" href={url('stations/')}>See all posts</a></p>
+        )}
+      </div>
+      <div class="away" aria-hidden="true"><svg viewBox="0 0 64 22" width="190"><g><rect x="1" y="4" width="24" height="12" rx="2" fill="#1B4BA0"/><rect x="1" y="8" width="24" height="3" fill="#FFF4D6"/><path d="M28 4h12v-3h9v3h3v3h6l4 9H28z" fill="#E5482D"/><rect x="31" y="6" width="6" height="4" fill="#FFF4D6"/><g fill="#15181C"><circle cx="7" cy="17" r="3.4"/><circle cx="19" cy="17" r="3.4"/><circle cx="34" cy="17" r="3.4"/><circle cx="44" cy="17" r="3.4"/><circle cx="54" cy="17" r="3.4"/></g></g></svg></div>
+    </aside>
+  </main>
+  <Footer />
+  <script>
+    const bar = document.querySelector<HTMLElement>('.ride-bar')!;
+    const stops = [...bar.querySelectorAll<HTMLElement>('[data-stop]')];
+    const prose = document.querySelector<HTMLElement>('article')!;
+    // The train marks how far down the article the reader's eye is: the top of the page
+    // at the start, the end of the article when its last line comes into view.
+    let bottom = 1;
+    const eye = () => { const run = Math.max(1, bottom - innerHeight); return scrollY + Math.min(1, scrollY / run) * innerHeight; };
+    const measure = () => {
+      bottom = prose.offsetTop + prose.offsetHeight;
+      for (const s of stops) {
+        const y = document.getElementById(s.dataset.stop!)!.getBoundingClientRect().top + scrollY;
+        s.style.setProperty('--at', String(y / bottom));
+        s.classList.toggle('late', y / bottom > 0.45);
+        s.dataset.y = String(y);
+      }
+      move();
+    };
+    const move = () => {
+      const now = eye();
+      bar.style.setProperty('--p', String(Math.min(1, now / bottom)));
+      let here: HTMLElement | undefined;
+      for (const s of stops) if (now >= Number(s.dataset.y) - 80) here = s;
+      for (const s of stops) s === here ? s.setAttribute('aria-current', 'location') : s.removeAttribute('aria-current');
+    };
+    addEventListener('scroll', move, { passive: true });
+    new ResizeObserver(measure).observe(document.body);
+
+    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+      const code = b.closest('figure')!.querySelector('code')!;
+      try { await navigator.clipboard.writeText(code.innerText); b.textContent = 'Copied'; }
+      catch { getSelection()!.selectAllChildren(code); b.textContent = 'Selected, press Ctrl+C'; }
+      setTimeout(() => (b.textContent = 'Copy'), 2000);
+    }));
+    const away = document.querySelector('.away')!;
+    new IntersectionObserver(([e]) => away.classList.toggle('leave', e.isIntersecting), { threshold: 0.6 }).observe(away);
+  </script>
+</Base>

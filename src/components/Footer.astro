@@ -1,0 +1,14 @@
+---
+import { SITE, url } from '../lib/site';
+interface Props { terminus?: boolean }
+const { terminus } = Astro.props;
+const l = SITE.links;
+const links = [[l.main, 'sourabhsomani.com'], [l.github, 'GitHub'], [l.linkedin, 'LinkedIn'], [l.x, 'X'], [l.csharpcorner, 'C# Corner'], [url('rss.xml'), 'RSS']];
+---
+<footer class:list={['end', { terminus }]} id="last-stop">
+  <div class="wrap"><div class="plate">
+    {terminus && <h2>Last stop</h2>}
+    <p>Sourabh Somani is a software architect, author and speaker. He builds web and mobile apps, works with AI, and has written 126 articles on C# Corner.</p>
+    <ul class="links">{links.map(([to, name]) => <li><a href={to}>{name}</a></li>)}</ul>
+  </div></div>
+</footer>

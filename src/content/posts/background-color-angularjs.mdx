@@ -1,0 +1,26 @@
+---
+title: "Change Background Color Dynamically Using AngularJS"
+titleHi: "AngularJS से रंग बदलें"
+summary: "Tie a colour to a value and let the page follow it."
+date: 2013-12-31
+lines: ["web"]
+tags: ["angularjs", "frontend"]
+popular: false
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/change-background-color-dynamically-using-angularjs"
+reads: 247200
+---
+
+Data binding means you change a value and the page updates itself. A background colour is a nice way to see it happen.
+
+## Bind the style
+
+```html title="index.html" {2}
+<div ng-app ng-init="colour = 'gold'">
+  <div ng-style="{ 'background-color': colour }">
+    <input ng-model="colour" />
+  </div>
+</div>
+```
+
+Type a colour name and the box follows. AngularJS itself reached the end of its support in January 2022, so read this one for the idea and use a current framework for new work.

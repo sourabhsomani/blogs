@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import Footer from '../../components/Footer.astro';
+import Stops from '../../components/Stops.astro';
+import { LINES, LINE_IDS } from '../../lib/lines';
+import { getPosts, onLine } from '../../lib/posts';
+import { url } from '../../lib/site';
+export const getStaticPaths = () => LINE_IDS.map((line) => ({ params: { line } }));
+const line = Astro.params.line as (typeof LINE_IDS)[number];
+const info = LINES[line];
+const posts = onLine(await getPosts(), line);
+---
+<Base title={`${info.name} line | Next Stop`} description={`${info.about} All posts about ${info.name} by Sourabh Somani.`}>
+  <main id="main">
+    <header class="top" style={`background:${info.color}`}><div class="wrap">
+      <b aria-hidden="true">{info.letter}</b>
+      <div><h1>{info.name} line</h1><p class="lead">{info.about}</p></div>
+    </div></header>
+    <div class="wrap page">
+      {posts.length ? <Stops {posts} /> : (
+        <h2>No stops here yet</h2>
+        <p class="lead">The first {info.name} post will appear here the day it is published.</p>
+        <p class="more"><a class="go" href={url('stations/')}>See all posts</a></p>
+      )}
+    </div>
+  </main>
+  <Footer />
+</Base>
+<style>
+  .top { color: #fff; padding: clamp(36px, 6vw, 72px) 0; }
+  .top .wrap { display: flex; align-items: center; gap: clamp(18px, 3vw, 40px); }
+  .top b { flex: none; display: grid; place-items: center; width: clamp(80px, 13vw, 150px); aspect-ratio: 1; border-radius: 50%; background: #fff; color: var(--ink); font: 700 clamp(58px, 9vw, 108px)/1 var(--head); padding-top: .1em; }
+  h1 { font-size: clamp(44px, 7vw, 84px); }
+  .page { padding-top: 12px; }
+  .page h2:not(.month) { margin-top: 40px; }
+  .more { margin-top: 28px; }
+</style>

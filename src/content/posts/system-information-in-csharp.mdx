@@ -1,0 +1,28 @@
+---
+title: "Get System Information Using C# Code"
+titleHi: "सिस्टम की जानकारी"
+summary: "Ask the computer about itself from a few lines of C#."
+date: 2015-02-07
+lines: ["csharp"]
+tags: ["system"]
+popular: false
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/get-system-information-using-C-Sharp-code"
+reads: 91600
+---
+
+Sometimes a program needs to know where it is running: which operating system, which machine, how many processors. This is handy for support screens and log files.
+
+## Start with Environment
+
+The `Environment` class answers the common questions with no extra packages.
+
+```csharp title="Program.cs" {3}
+using System;
+
+Console.WriteLine(Environment.OSVersion);
+Console.WriteLine(Environment.MachineName);
+Console.WriteLine(Environment.ProcessorCount);
+```
+
+Be careful about what you put in logs. A machine name can identify a person.

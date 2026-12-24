@@ -1,0 +1,38 @@
+---
+title: "Tic-Tac-Toe Game In Python"
+titleHi: "पाइथन में टिक-टैक-टो"
+summary: "A two-player game in the terminal, and the small check that decides who won."
+date: 2015-10-10
+lines: ["python", "build"]
+tags: ["game", "beginner"]
+popular: true
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/tic-tac-toe-game-in-python"
+reads: 425100
+---
+
+Tic-tac-toe is a good first game to write. The rules fit in a sentence, and you still have to think about state, turns and how a game ends.
+
+## The board is a list
+
+Nine squares need nothing more than a list of nine items. Square 0 is the top left and square 8 is the bottom right.
+
+## Who won?
+
+There are only eight ways to win: three rows, three columns and two diagonals. Write them down once, then check each one.
+
+```python title="winner.py" {9}
+LINES = [
+    (0, 1, 2), (3, 4, 5), (6, 7, 8),
+    (0, 3, 6), (1, 4, 7), (2, 5, 8),
+    (0, 4, 8), (2, 4, 6),
+]
+
+def winner(board):
+    for a, b, c in LINES:
+        if board[a] != " " and board[a] == board[b] == board[c]:
+            return board[a]
+    return None
+```
+
+The `!= " "` part matters. Without it, three empty squares in a row would count as a win.

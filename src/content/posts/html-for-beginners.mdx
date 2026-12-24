@@ -1,0 +1,36 @@
+---
+title: "HTML For Beginners: Part 1"
+titleHi: "शुरुआत करने वालों के लिए HTML"
+summary: "What a web page is made of, for someone who has never written one."
+date: 2015-02-23
+lines: ["web"]
+tags: ["html", "beginner"]
+popular: false
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/html-for-beginners"
+reads: 25800
+---
+
+A web page is a text file. HTML is the set of labels that tell the browser what each piece of text is: a heading, a paragraph, a link.
+
+## The smallest useful page
+
+```html title="index.html" {2,8}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>My first page</title>
+  </head>
+  <body>
+    <h1>Hello</h1>
+    <p>This is a paragraph.</p>
+  </body>
+</html>
+```
+
+Save it as `index.html` and open it in a browser. No server, no tools.
+
+## Two parts
+
+The `head` is information about the page, such as its title. The `body` is what people see. Setting `lang` helps screen readers pronounce the text correctly, so do not skip it.

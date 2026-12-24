@@ -1,0 +1,28 @@
+---
+title: "Simple ContactBook in WPF"
+titleHi: "WPF में कॉन्टैक्ट बुक"
+summary: "A small desktop app that is worth finishing."
+date: 2013-11-01
+lines: ["build", "csharp"]
+tags: ["wpf", "desktop"]
+popular: false
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/simple-contactbook-in-wpf"
+reads: 38600
+---
+
+A contact book is a good size for a first desktop project. You need a list, a form and somewhere to save, and those three parts appear in almost every business application.
+
+## Show a list
+
+```xml title="MainWindow.xaml" {1}
+<ListBox ItemsSource="{Binding Contacts}">
+  <ListBox.ItemTemplate>
+    <DataTemplate>
+      <TextBlock Text="{Binding Name}" />
+    </DataTemplate>
+  </ListBox.ItemTemplate>
+</ListBox>
+```
+
+`ItemsSource` points at the data and the template says how one row looks. The list draws the rest.

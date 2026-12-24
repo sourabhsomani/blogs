@@ -1,0 +1,42 @@
+---
+import { LINES } from '../lib/lines';
+import { isoDate, longDate, shortDate, url } from '../lib/site';
+import { shorten, todayInIndia, type Post } from '../lib/posts';
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+const split = (t: string) => [...new Intl.Segmenter('hi').segment(t)].map((s) => s.segment);
+// Every column has a fixed number of flaps, one set for wide screens and one for phones.
+const flaps = (t: string, n: number) => { const c = split(shorten(t, n)); return [...c, ...Array(Math.max(0, n - c.length)).fill(' ')]; };
+const status = (p: Post, i: number) => (i ? 'Ready' : p.day === todayInIndia() ? 'New today' : 'Latest');
+---
+<div class="dep" aria-label="Latest posts" role="group">
+  <div class="head" aria-hidden="true"><span class="d">Date</span><span>Destination</span><span class="l">Line</span><span class="r">Time</span><span class="s">Status</span></div>
+  {posts.map((p, i) => (
+    <a data-post href={url(p.path)} >
+      <span class="sr">{`${p.title}. ${LINES[p.lines[0]].name}, ${p.minutes} minute read, ${longDate(p.date)}. ${status(p, i)}.`}</span>
+      <span class="f d" aria-hidden="true">{flaps(shortDate(p.date), 9).map((c) => <i>{c}</i>)}</span>
+      <span class="f wide" aria-hidden="true">{flaps(p.title, 30).map((c) => <i>{c}</i>)}</span>
+      <span class="f narrow" aria-hidden="true">{flaps(p.title, 18).map((c) => <i>{c}</i>)}</span>
+      <span class="f l" aria-hidden="true">{flaps(LINES[p.lines[0]].name, 6).map((c) => <i>{c}</i>)}</span>
+      <span class="f r" aria-hidden="true">{flaps(`${p.minutes} min`, 6).map((c) => <i>{c}</i>)}</span>
+      <span aria-hidden="true" class:list={['f s', { on: i === 0 }]} data-day={i === 0 ? isoDate(p.date) : undefined}>{flaps(status(p, i), 9).map((c) => <i>{c}</i>)}</span>
+    </a>
+  ))}
+</div>
+<style>
+  .dep { background: var(--ink); color: var(--cream); border-radius: 8px; padding: 12px clamp(10px, 1.6vw, 20px) 14px; --w: clamp(12px, 1.13vw, 17px); display: grid; gap: 7px; }
+  .head, a { display: grid; grid-template-columns: calc(var(--w) * 9) calc(var(--w) * 30) calc(var(--w) * 6) calc(var(--w) * 6) calc(var(--w) * 9); justify-content: space-between; column-gap: 8px; }
+  .head { font-size: 15px; line-height: 1.2; color: #d8cda9; }
+  a { position: relative; text-decoration: none; color: inherit; border-radius: 3px; }
+  .f { display: flex; }
+  i { font: 600 calc(var(--w) * 1.42)/1 var(--head); width: calc(var(--w) - 1px); margin-right: 1px; height: calc(var(--w) * 1.95); padding-top: .12em; display: grid; place-items: center; background: linear-gradient(#2b3138 49%, #15181c 49% 52%, #242a30 52%); border-radius: 2px; text-transform: uppercase; white-space: pre; overflow: hidden; }
+  a:hover i, a:focus-visible i { background: linear-gradient(#444c55 49%, #15181c 49% 52%, #3b434b 52%); }
+  .on i { color: var(--green); }
+  .narrow { display: none; }
+  @media (max-width: 860px) {
+    .dep { --w: clamp(9.6px, 2.55vw, 20px); }
+    .head, a { grid-template-columns: calc(var(--w) * 18) calc(var(--w) * 9); }
+    .wide, .d, .l, .r { display: none; }
+    .narrow { display: flex; }
+  }
+</style>

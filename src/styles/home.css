@@ -1,0 +1,105 @@
+/* ---- Still version: what everyone gets first, and all that is needed without 3D ---- */
+header.bar { position: fixed; inset: 0 0 auto; }
+.scene { display: none; }
+.controls { display: none; }
+[data-light] { background: linear-gradient(var(--sky) 0 62%, var(--land) 62%); }
+[data-light='morning'] { --sky: #bfe0ea; --land: #a9bf68; }
+[data-light='noon'] { --sky: #9ed4ee; --land: #a9bf68; }
+[data-light='gold'] { --sky: #ffd58c; --land: #b9ae55; }
+[data-light='dusk'] { --sky: #f0a37c; --land: #8a8a4c; }
+[data-light='night'] { --sky: #1c2a4a; --land: #26382f; }
+
+.hero { padding-top: var(--bar); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); grid-template-rows: auto 1fr auto; column-gap: 32px; padding: clamp(20px, 4vh, 48px) 0 22px; min-height: calc(100svh - var(--bar)); }
+.hero h1 { font-size: clamp(46px, 7.4vw, 112px); letter-spacing: -.01em; line-height: .92; max-width: 9ch; }
+.hero .say p { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.4; margin-top: 14px; max-width: 34ch; font-weight: 600; }
+.hero .still { grid-column: 2; grid-row: 1 / 3; align-self: end; justify-self: center; width: min(100%, 56vh); }
+.hero .card { align-self: end; margin: 24px 0 20px; max-width: 400px; }
+.hero .card h2 { font-size: 27px; }
+.board-row { grid-column: 1 / -1; min-width: 0; }
+
+.card { background: var(--cream); border: 4px solid var(--ink); border-radius: 8px; padding: 20px 24px 24px; }
+.card h2 { font-size: clamp(32px, 3.4vw, 48px); overflow-wrap: anywhere; }
+.card .hi { display: block; font: 600 24px/1.3 var(--head); }
+.card p { margin-top: 10px; line-height: 1.45; }
+.card .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-weight: 600; font-size: 16px; }
+.card .go { margin-top: 16px; }
+.station .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 56px 0; }
+.station .still { order: 2; justify-self: center; width: min(100%, 520px); }
+
+/* ---- Ride version ---- */
+.ride body { background: #bfe0ea; }
+.ride .scene { display: block; position: fixed; inset: 0; z-index: 0; background: linear-gradient(#bfe0ea 62%, #a9bf68 62%); }
+.ride .scene canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s; }
+.ride.moving .scene canvas { opacity: 1; }
+.ride main { position: relative; z-index: 1; }
+.ride [data-light] { background: none; }
+.ride .station .still { display: none; }
+.ride .hero .still { transition: opacity .6s; }
+.ride.moving .hero .still { opacity: 0; }
+.ride .hero { height: 100svh; margin-bottom: 120svh; }
+.ride .station { height: 160svh; margin-bottom: 110svh; pointer-events: none; }
+.ride .station:last-child { margin-bottom: 0; }
+.ride .hold { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; padding-top: var(--bar); }
+.ride .station .wrap { grid-template-columns: minmax(0, 430px); padding: 0; }
+.ride .card { pointer-events: auto; }
+.ride .controls { position: sticky; bottom: 14px; z-index: 5; display: flex; justify-content: flex-end; width: max-content; margin: -58px 16px 14px auto; background: var(--ink); border-radius: 6px; }
+.controls a, .controls button { background: none; border: 0; color: var(--cream); font-size: 15px; font-weight: 600; line-height: 1; padding: 15px 14px; text-decoration: none; cursor: pointer; }
+.controls :is(a, button):hover { color: var(--yellow); }
+html:not(.ride) .controls.back { display: flex; justify-content: center; background: var(--ink); }
+html:not(.ride) .controls.back :is(a, [data-sound]) { display: none; }
+
+/* The hero keeps its own foot, so the controls appear once the train has left. */
+.ride .controls { opacity: 0; visibility: hidden; transition: opacity .2s; }
+.ride.away .controls { opacity: 1; visibility: visible; }
+
+.ride .terminus { position: relative; z-index: 1; background: none; min-height: 100svh; display: grid; align-items: end; padding: 0 0 40px; }
+.ride .terminus .plate { background: var(--ink); max-width: 480px; padding: 28px 30px; border-radius: 8px; }
+.terminus h2 { margin-bottom: 14px; }
+
+@media (max-width: 860px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr) auto auto; padding-top: 18px; }
+  .hero h1 { font-size: clamp(46px, 13.4vw, 84px); }
+  .hero .still { grid-column: 1; grid-row: 2; width: min(80%, 36vh); align-self: center; }
+  .hero .card { margin: 0 0 10px; max-width: none; padding: 12px 16px 16px; }
+  .hero .card h2 { font-size: 23px; } .hero .card .go { margin-top: 10px; width: 100%; } .hero .card .meta { margin-top: 4px; }
+  .station .wrap { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 24px 0 32px; }
+  .station .still { order: 0; width: min(80%, 340px); }
+  .ride .hold { align-items: end; }
+  .ride .station .wrap { grid-template-columns: minmax(0, 1fr); padding-bottom: 72px; }
+  .ride .card { padding: 14px 18px 18px; }
+  .ride .station .card h2 { font-size: 30px; }
+  .ride .card .hi { font-size: 20px; }
+  .ride .controls { margin-inline: auto; }
+  .ride .terminus .plate { padding: 22px; }
+}
+
+/* ---- Below the ride ---- */
+.most { background: var(--blue); color: #fff; padding: clamp(56px, 8vw, 110px) 0; }
+.trio { display: grid; grid-template-columns: 1.35fr 1fr; gap: 44px clamp(28px, 5vw, 72px); margin-top: 36px; }
+.trio article { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 20px; align-items: center; }
+.trio .first { grid-row: 1 / 3; grid-template-columns: minmax(0, 1fr) minmax(0, 290px); align-items: center; }
+.trio h3 { font-size: 34px; } .trio .first h3 { font-size: clamp(40px, 4.4vw, 60px); }
+.trio h3 a { color: #fff; text-decoration-thickness: 2px; }
+.trio p { margin-top: 10px; line-height: 1.45; }
+.trio .count { font: 700 26px/1.1 var(--head); color: var(--yellow); }
+.trio .ttt { color: #fff; } .trio .ttt p { margin: 0; }
+@media (max-width: 960px) { .trio { grid-template-columns: minmax(0, 1fr); } .trio .first { grid-row: auto; } }
+@media (max-width: 560px) { .trio .first { grid-template-columns: minmax(0, 1fr); } .trio article { grid-template-columns: minmax(0, 1fr) 104px; } }
+
+.all { background: var(--cream); padding: clamp(56px, 8vw, 110px) 0; }
+.find { margin-top: 28px; }
+.find label { font-weight: 600; display: block; }
+.find input { width: min(520px, 100%); height: 56px; margin-top: 6px; background: var(--paper); border: 3px solid var(--ink); border-radius: 5px; padding: 0 16px; font-size: 19px; }
+.found { margin-top: 14px; font-weight: 600; }
+.all [data-more] { margin-top: 36px; }
+.all [data-more][hidden] { display: none; }
+
+/* Short laptop screens: the hero must still end with the whole departure board. */
+@media (min-width: 861px) and (max-height: 780px) {
+  .hero .wrap { padding: 20px 0 14px; }
+  .hero h1 { font-size: clamp(46px, 11.5vh, 84px); }
+  .hero .say p { max-width: none; margin-top: 8px; }
+  .hero .card { padding: 12px 18px 16px; margin: 10px 0 14px; }
+  .hero .card h2 { font-size: 23px; } .hero .card .go { margin-top: 10px; min-height: 44px; }
+}

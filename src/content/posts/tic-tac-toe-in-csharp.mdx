@@ -1,0 +1,37 @@
+---
+title: "Tic-Tac-Toe Game in C#"
+titleHi: "टिक-टैक-टो"
+summary: "A two-player game with nine buttons. Play one round, then see how it is built."
+date: 2014-04-07
+lines: ["csharp", "build"]
+tags: ["game", "beginner"]
+popular: true
+stationObject: ""
+externalUrl: "https://www.c-sharpcorner.com/article/tic-tac-toe-game-in-C-Sharp"
+reads: 581500
+---
+
+import TicTacToe from '../../components/TicTacToe.astro';
+
+The original is a Windows Forms app: nine buttons, two players, and a check after every move. Here is a small one to play while you read. You are X.
+
+<TicTacToe />
+
+## Whose turn is it?
+
+You do not need to store the player's name. A counter is enough: even turns are X, odd turns are O.
+
+```csharp title="GameForm.cs" {4,6}
+private void Square_Click(object sender, EventArgs e)
+{
+    var square = (Button)sender;
+    if (square.Text != "") return;      // already taken
+
+    square.Text = turn++ % 2 == 0 ? "X" : "O";
+    CheckForWinner();
+}
+```
+
+## When does it end?
+
+The game ends in one of two ways: someone holds one of the eight winning lines, or all nine squares are full. Check for the win first. The ninth move can also be the winning one.

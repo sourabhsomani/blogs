@@ -1,0 +1,77 @@
+---
+import '@fontsource/khand/600.css';
+import '@fontsource/khand/700.css';
+import '@fontsource/mukta/400.css';
+import '@fontsource/mukta/600.css';
+import '../styles/global.css';
+import khand from '@fontsource/khand/files/khand-latin-700-normal.woff2?url';
+import mukta from '@fontsource/mukta/files/mukta-latin-400-normal.woff2?url';
+import { SITE, url } from '../lib/site';
+
+interface Props { title: string; description: string; canonical?: string; image?: string; jsonLd?: object; type?: string; noindex?: boolean }
+const { title, description, canonical, image = 'og/home.png', jsonLd, type = 'website', noindex } = Astro.props;
+const here = Astro.url.pathname;
+const abs = (p: string) => new URL(url(p), Astro.site).href;
+const link = canonical ?? new URL(here, Astro.site).href;
+const nav = [['stations/', 'All stations'], ['#lines', 'Lines'], ['about/', 'About']];
+---
+<!doctype html>
+<html lang="en" data-base={url()}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={link} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#FFC815" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href={url('rss.xml')} />
+    <link rel="preload" href={khand} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={mukta} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={link} />
+    <meta property="og:image" content={abs(image)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@sourabh_somani" />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <slot name="skip"><a class="skip" href="#main">Skip to content</a></slot>
+    <header class="bar">
+      <div class="wrap">
+        <a class="logo" href={url()}>Next Stop <span lang="hi">{SITE.nameHi}</span></a>
+        <nav aria-label="Main">
+          {nav.map(([to, name]) => <a href={url(to)} aria-current={here === url(to) ? 'page' : undefined}>{name}</a>)}
+          <a href={SITE.links.main}>sourabhsomani.com</a>
+        </nav>
+        <details class="menu">
+          <summary>Menu</summary>
+          <div>
+            {nav.map(([to, name]) => <a href={url(to)}>{name}</a>)}
+            <a href={SITE.links.main}>sourabhsomani.com</a>
+          </div>
+        </details>
+      </div>
+    </header>
+    <slot />
+    <script is:inline>
+      // The board you click grows into the header of the post.
+      addEventListener('click', (e) => {
+        const a = e.target.closest?.('a[data-post]');
+        document.querySelector('.menu[open]')?.contains(e.target) && e.target.closest('a') && document.querySelector('.menu').removeAttribute('open');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        document.querySelectorAll('[data-board]').forEach((b) => (b.style.viewTransitionName = ''));
+        const board = a.closest('[data-board]') || a;
+        board.style.viewTransitionName = 'station';
+        setTimeout(() => (board.style.viewTransitionName = ''), 2000);
+      });
+    </script>
+  </body>
+</html>
