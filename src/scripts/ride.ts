@@ -74,12 +74,14 @@ export const start = async () => {
   requestAnimationFrame(loop);
   setTimeout(() => { world.go(); }, 2600);
 
-  /* Sound is off until someone asks for it: a soft chuff for every few metres of track. */
-  let audio: AudioContext | undefined, on = false, lastBeat = 0;
+  /* Sound is on unless the visitor turned it off: a soft chuff for every few metres of track.
+     Browsers keep a page silent until the first tap, click or key press, so it starts then. */
+  let audio: AudioContext | undefined, on = true, lastBeat = 0;
+  try { on = localStorage.getItem('sound') !== 'off'; } catch { /* private window */ }
   const button = document.querySelector<HTMLButtonElement>('[data-sound]')!;
   const chuff = (head: number) => {
     const beat = Math.floor(head / 3.4);
-    if (!on || !audio || beat === lastBeat) return;
+    if (!on || audio?.state !== 'running' || beat === lastBeat) return;
     lastBeat = beat;
     const t = audio.currentTime, noise = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain();
     noise.buffer = hiss; filter.type = 'bandpass'; filter.frequency.value = beat % 2 ? 520 : 760; filter.Q.value = 0.8;
@@ -87,12 +89,32 @@ export const start = async () => {
     noise.connect(filter).connect(gain).connect(audio.destination); noise.start(t, 0, 0.24);
   };
   let hiss: AudioBuffer;
+  const label = () => {
+    const playing = on && audio?.state === 'running';
+    button.setAttribute('aria-pressed', String(playing));
+    button.textContent = playing ? 'Sound on' : on ? 'Tap for sound' : 'Sound off';
+  };
+  const wake = () => {
+    if (!audio) {
+      audio = new AudioContext();
+      audio.onstatechange = label;
+      hiss = audio.createBuffer(1, audio.sampleRate / 4, audio.sampleRate);
+      const d = hiss.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    audio.resume().then(label, () => {});
+  };
+  const first = (e: Event) => {
+    if (on && audio?.state !== 'running' && !button.contains(e.target as Node)) wake();
+  };
+  for (const type of ['pointerup', 'keydown']) addEventListener(type, first);
   button.addEventListener('click', () => {
-    audio ??= new AudioContext();
-    if (!hiss) { hiss = audio.createBuffer(1, audio.sampleRate / 4, audio.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-    audio.resume();
-    on = !on;
-    button.setAttribute('aria-pressed', String(on));
-    button.textContent = on ? 'Sound on' : 'Sound off';
+    // While the browser is still holding the sound back, a press starts it instead of turning it off.
+    on = !(on && audio?.state === 'running');
+    try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch { /* private window */ }
+    if (on) wake();
+    label();
   });
+  if (on) wake();
+  label();
 };
